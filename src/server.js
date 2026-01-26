@@ -39,7 +39,8 @@ export class RLSProxyServer {
       const url = new URL(req.url, `http://localhost:${this.proxyPort}`);
       const path = url.pathname;
 
-      this.log(`→ ${req.method} ${path}`);
+      this.log(`→ ${req.method} ${req.url}`);
+      this.log(`  Headers: ${JSON.stringify(req.headers)}`);
 
       // Handle ping endpoint (health check)
       if (path === '/ping') {
@@ -82,12 +83,14 @@ export class RLSProxyServer {
         return;
       }
 
+      // Log the query
+      this.log(`  Query: ${query.substring(0, 300)}`);
+
       // Process the query
       const { rewrittenQuery, userId, wasRewritten } = this.processQuery(query);
 
       if (wasRewritten) {
         this.log(`  User ID: ${userId}`);
-        this.log(`  Original: ${query.substring(0, 100)}...`);
         this.log(`  Rewritten: ${rewrittenQuery.substring(0, 100)}...`);
       }
 
@@ -110,6 +113,8 @@ export class RLSProxyServer {
 
       const duration = Date.now() - startTime;
       this.log(`← ${result.status} (${duration}ms)`);
+      this.log(`  Response headers: ${JSON.stringify(result.headers)}`);
+      this.log(`  Response body: ${result.body?.substring(0, 200)}`);
 
     } catch (error) {
       console.error('Proxy error:', error.message);
