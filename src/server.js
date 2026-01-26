@@ -91,10 +91,11 @@ export class RLSProxyServer {
         this.log(`  Rewritten: ${rewrittenQuery.substring(0, 100)}...`);
       }
 
-      // Build params for ClickHouse (excluding 'query' as we send it in body)
+      // Build params for ClickHouse (excluding auth params - proxy handles auth)
       const params = {};
+      const authParams = ['query', 'user', 'password', 'database'];
       for (const [key, value] of url.searchParams.entries()) {
-        if (key !== 'query') {
+        if (!authParams.includes(key)) {
           params[key] = value;
         }
       }
@@ -167,14 +168,18 @@ export class RLSProxyServer {
   }
 
   /**
-   * Filter headers to remove hop-by-hop headers
+   * Filter headers to remove hop-by-hop and auth headers
    */
   filterHeaders(headers) {
     const filtered = { ...headers };
     delete filtered['host'];
     delete filtered['connection'];
     delete filtered['transfer-encoding'];
-    delete filtered['content-length']; // Will be recalculated
+    delete filtered['content-length'];
+    // Remove auth headers - proxy handles auth
+    delete filtered['authorization'];
+    delete filtered['x-clickhouse-user'];
+    delete filtered['x-clickhouse-key'];
     return filtered;
   }
 
