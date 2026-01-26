@@ -31,7 +31,7 @@ export class ClickHouseClient {
    * Forward a query to ClickHouse
    * @param {string} query - The SQL query to execute
    * @param {object} options - Additional options (headers, params)
-   * @returns {Promise<{status: number, headers: object, body: string}>}
+   * @returns {Promise<{status: number, headers: object, body: Buffer}>}
    */
   async query(query, options = {}) {
     const url = new URL(this.baseUrl);
@@ -65,7 +65,9 @@ export class ClickHouseClient {
         body: query,
       });
 
-      const body = await response.text();
+      // Read as binary to preserve compressed/binary responses
+      const arrayBuffer = await response.arrayBuffer();
+      const body = Buffer.from(arrayBuffer);
 
       // Extract relevant response headers
       const responseHeaders = {};
@@ -92,7 +94,7 @@ export class ClickHouseClient {
    * @param {string} path - URL path and query string
    * @param {object} headers - Request headers
    * @param {string} body - Request body
-   * @returns {Promise<{status: number, headers: object, body: string}>}
+   * @returns {Promise<{status: number, headers: object, body: Buffer}>}
    */
   async forward(method, path, headers = {}, body = null) {
     const url = new URL(`${this.baseUrl}${path}`);
@@ -115,7 +117,9 @@ export class ClickHouseClient {
         body: method !== 'GET' && method !== 'HEAD' ? body : undefined,
       });
 
-      const responseBody = await response.text();
+      // Read as binary to preserve compressed/binary responses
+      const arrayBuffer = await response.arrayBuffer();
+      const responseBody = Buffer.from(arrayBuffer);
 
       const responseHeaders = {};
       for (const [key, value] of response.headers.entries()) {
