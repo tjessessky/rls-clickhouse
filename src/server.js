@@ -192,7 +192,14 @@ export class RLSProxyServer {
    * Send response to client
    */
   sendResponse(res, result) {
-    res.writeHead(result.status, result.headers);
+    const headers = { ...result.headers };
+    // Add content-length since we have the full body
+    if (result.body && !headers['content-length']) {
+      headers['content-length'] = Buffer.isBuffer(result.body)
+        ? result.body.length
+        : Buffer.byteLength(result.body);
+    }
+    res.writeHead(result.status, headers);
     res.end(result.body);
   }
 
