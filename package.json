@@ -1,0 +1,21 @@
+{
+  "name": "rls-clickhouse-proxy",
+  "version": "1.0.0",
+  "description": "A ClickHouse proxy that enforces row-level security for Metabase",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node test-rewriter.js"
+  },
+  "keywords": [
+    "clickhouse",
+    "proxy",
+    "rls",
+    "row-level-security",
+    "metabase"
+  ],
+  "license": "MIT",
+  "dependencies": {}
+}
