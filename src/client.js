@@ -7,7 +7,24 @@ export class ClickHouseClient {
   constructor(config) {
     this.host = config.host || 'localhost';
     this.port = config.port || 8123;
+    this.user = config.user || 'default';
+    this.password = config.password || '';
+    this.database = config.database || 'default';
     this.baseUrl = `http://${this.host}:${this.port}`;
+  }
+
+  /**
+   * Get auth query parameters for ClickHouse
+   */
+  getAuthParams() {
+    const params = {
+      user: this.user,
+      database: this.database,
+    };
+    if (this.password) {
+      params.password = this.password;
+    }
+    return params;
   }
 
   /**
@@ -18,6 +35,11 @@ export class ClickHouseClient {
    */
   async query(query, options = {}) {
     const url = new URL(this.baseUrl);
+
+    // Add auth parameters
+    for (const [key, value] of Object.entries(this.getAuthParams())) {
+      url.searchParams.set(key, value);
+    }
 
     // Forward any query parameters (like default_format, etc.)
     if (options.params) {
@@ -73,7 +95,12 @@ export class ClickHouseClient {
    * @returns {Promise<{status: number, headers: object, body: string}>}
    */
   async forward(method, path, headers = {}, body = null) {
-    const url = `${this.baseUrl}${path}`;
+    const url = new URL(`${this.baseUrl}${path}`);
+
+    // Add auth parameters
+    for (const [key, value] of Object.entries(this.getAuthParams())) {
+      url.searchParams.set(key, value);
+    }
 
     // Clean up headers
     const cleanHeaders = { ...headers };

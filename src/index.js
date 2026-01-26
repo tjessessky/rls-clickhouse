@@ -21,6 +21,9 @@ const config = {
   proxyPort: parseInt(process.env.PROXY_PORT || '8124', 10),
   clickhouseHost: process.env.CLICKHOUSE_HOST || 'localhost',
   clickhousePort: parseInt(process.env.CLICKHOUSE_PORT || '8123', 10),
+  clickhouseUser: process.env.CLICKHOUSE_USER || 'default',
+  clickhousePassword: process.env.CLICKHOUSE_PASSWORD || '',
+  clickhouseDatabase: process.env.CLICKHOUSE_DATABASE || 'default',
   verbose: process.env.VERBOSE === 'true' || process.env.VERBOSE === '1',
 };
 
@@ -28,6 +31,8 @@ console.log('Starting RLS ClickHouse Proxy');
 console.log('Configuration:');
 console.log(`  Proxy port:      ${config.proxyPort}`);
 console.log(`  ClickHouse:      ${config.clickhouseHost}:${config.clickhousePort}`);
+console.log(`  ClickHouse user: ${config.clickhouseUser}`);
+console.log(`  ClickHouse db:   ${config.clickhouseDatabase}`);
 console.log(`  Verbose logging: ${config.verbose}`);
 console.log('');
 console.log('RLS Rules:');
