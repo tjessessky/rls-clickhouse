@@ -185,6 +185,7 @@ export class RLSProxyServer {
     delete filtered['authorization'];
     delete filtered['x-clickhouse-user'];
     delete filtered['x-clickhouse-key'];
+    delete filtered['x-clickhouse-database']; // proxy handles database
     return filtered;
   }
 
