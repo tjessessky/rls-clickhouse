@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # The RLS proxy - Metabase connects to this
+  rls-proxy:
+    build: .
+    ports:
+      - "8124:8124"
+    environment:
+      - PROXY_PORT=8124
+      - CLICKHOUSE_HOST=clickhouse
+      - CLICKHOUSE_PORT=8123
+      - VERBOSE=true
+    depends_on:
+      - clickhouse
+    restart: unless-stopped
+
+  # ClickHouse database (for local development/testing)
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    ports:
+      - "8123:8123"  # HTTP interface (direct access for admin)
+      - "9000:9000"  # Native interface
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    environment:
+      - CLICKHOUSE_DB=default
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=
+    restart: unless-stopped
+
+volumes:
+  clickhouse-data:
