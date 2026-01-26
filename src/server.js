@@ -111,7 +111,8 @@ export class RLSProxyServer {
       this.log(`← ${result.status} (${duration}ms)`);
 
     } catch (error) {
-      console.error('Proxy error:', error);
+      console.error('Proxy error:', error.message);
+      console.error('Query was:', query?.substring(0, 500));
 
       // Check if it's an RLS error (no user ID)
       if (error.message.includes('no Metabase userID')) {
