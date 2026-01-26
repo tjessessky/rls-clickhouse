@@ -14,6 +14,9 @@ export class RLSProxyServer {
     this.clickhouse = new ClickHouseClient({
       host: config.clickhouseHost || 'localhost',
       port: config.clickhousePort || 8123,
+      user: config.clickhouseUser || 'default',
+      password: config.clickhousePassword || '',
+      database: config.clickhouseDatabase || 'default',
     });
     this.verbose = config.verbose || false;
     this.server = null;
