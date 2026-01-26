@@ -114,7 +114,7 @@ export class RLSProxyServer {
       const duration = Date.now() - startTime;
       this.log(`← ${result.status} (${duration}ms)`);
       this.log(`  Response headers: ${JSON.stringify(result.headers)}`);
-      this.log(`  Response body: ${result.body?.substring(0, 200)}`);
+      this.log(`  Response body (${result.body?.length} bytes): ${Buffer.isBuffer(result.body) ? result.body.toString('utf8', 0, 100) : result.body?.substring(0, 100)}`);
 
     } catch (error) {
       console.error('Proxy error:', error.message);
