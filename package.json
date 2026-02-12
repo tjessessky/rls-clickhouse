@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "node test-rewriter.js"
+    "test": "node test-rewriter.js",
+    "query-to-pdf": "node scripts/query-to-pdf.js"
   },
   "keywords": [
     "clickhouse",
@@ -17,5 +18,7 @@
     "metabase"
   ],
   "license": "MIT",
-  "dependencies": {}
+  "dependencies": {
+    "pdfkit": "^0.17.2"
+  }
 }
